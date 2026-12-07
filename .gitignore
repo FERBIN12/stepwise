@@ -1,0 +1,15 @@
+node_modules/
+.npm-cache/
+media/
+*.mp4
+*.mov
+*.webm
+shots/
+shots-raw/
+screenshots-raw/
+test-results/
+__pycache__/
+*.pyc
+.DS_Store
+PLAN.md
+STATE.md

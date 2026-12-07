@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="StepWise turns an assignment prompt into small, plain-language steps with a focus timer and reading supports. Runs only in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>StepWise: break an assignment into small steps</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b4f7a'/%3E%3Cpath d='M7 23h6v-5h6v-5h6' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7"/><path d="M7 23h6v-5h6v-5h6"/></svg>
+      <div>
+        <p class="brand-name">StepWise</p>
+        <p class="brand-tag">One small step at a time. Everything stays in your browser.</p>
+      </div>
+    </div>
+
+    <section class="reading" aria-labelledby="reading-h">
+      <h2 id="reading-h" class="reading-title">Reading supports</h2>
+      <div class="reading-controls">
+        <label class="toggle"><input type="checkbox" id="set-dyslexia"><span class="toggle-ui" aria-hidden="true"></span><span>Easier reading</span></label>
+        <label class="toggle"><input type="checkbox" id="set-contrast"><span class="toggle-ui" aria-hidden="true"></span><span>High contrast</span></label>
+        <label class="toggle"><input type="checkbox" id="set-ruler"><span class="toggle-ui" aria-hidden="true"></span><span>Line ruler</span></label>
+        <label class="toggle"><input type="checkbox" id="set-sound"><span class="toggle-ui" aria-hidden="true"></span><span>Timer sound</span></label>
+        <div class="size-control" role="group" aria-labelledby="size-label">
+          <span id="size-label">Text size</span>
+          <button type="button" class="btn btn-small" id="size-down"><span aria-hidden="true">A&minus;</span> Smaller</button>
+          <output id="size-value" for="size-down size-up" aria-live="polite">100%</output>
+          <button type="button" class="btn btn-small" id="size-up"><span aria-hidden="true">A+</span> Larger</button>
+        </div>
+      </div>
+      <p class="hint" id="speech-note" hidden>Read aloud is not available in this browser, so the read buttons are hidden.</p>
+    </section>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="layout" id="planner">
+      <section class="card" aria-labelledby="paste-h" id="paste-card">
+        <h1 id="paste-h"><span class="step-badge" aria-hidden="true">1</span> Paste your assignment</h1>
+        <p class="lead">StepWise turns it into a short checklist with a time guess for each step.</p>
+        <form id="prompt-form" novalidate>
+          <label for="prompt" class="field-label">Assignment prompt</label>
+          <p class="hint" id="prompt-hint">Paste the instructions from your teacher. Nothing you paste leaves this device.</p>
+          <textarea id="prompt" rows="12" aria-describedby="prompt-hint prompt-error" spellcheck="true"></textarea>
+          <p class="error" id="prompt-error" hidden>Paste some assignment text first.</p>
+          <div class="row">
+            <button type="submit" class="btn btn-primary" id="split-btn">Break it into steps</button>
+            <button type="button" class="btn" id="example-btn">Try an example</button>
+            <button type="button" class="btn speak-only" id="read-prompt">Read prompt aloud</button>
+          </div>
+        </form>
+        <aside class="honest" aria-labelledby="honest-h">
+          <h2 id="honest-h">How the steps are made</h2>
+          <p>StepWise uses simple, fixed rules, <strong>not AI</strong>. It looks for action words (read, write, find), numbered and bulleted lists, and phrases like "and then". It can miss things or split oddly, so check the list and edit anything. The same prompt always gives the same steps.</p>
+        </aside>
+      </section>
+
+      <section class="card" aria-labelledby="steps-h" id="steps-card">
+        <div class="card-head">
+          <h2 id="steps-h"><span class="step-badge" aria-hidden="true">2</span> Your steps</h2>
+        </div>
+        <div id="empty-state" class="empty">
+          <p>Your checklist will appear here.</p>
+          <p class="hint">Tip: press <kbd>Tab</kbd> to move, <kbd>Enter</kbd> or <kbd>Space</kbd> to press a button.</p>
+        </div>
+
+        <div id="task" hidden>
+          <label class="field-label" for="task-title">Assignment name</label>
+          <input type="text" id="task-title" class="title-input" autocomplete="off">
+
+          <div class="summary" id="summary">
+            <p id="summary-text"></p>
+            <p id="due-text" class="due" hidden></p>
+          </div>
+
+          <div class="progress-wrap">
+            <label for="progress" id="progress-label">0 of 0 steps done</label>
+            <progress id="progress" max="1" value="0"></progress>
+          </div>
+
+          <div class="row toolbar">
+            <button type="button" class="btn btn-primary" id="focus-btn">Start focus mode</button>
+            <button type="button" class="btn" id="export-btn">Save as .txt</button>
+            <button type="button" class="btn" id="print-btn">Print</button>
+            <button type="button" class="btn btn-quiet" id="clear-btn">Start over</button>
+          </div>
+
+          <ol class="steps" id="steps" aria-labelledby="steps-h"></ol>
+
+          <form class="add-step" id="add-form" novalidate>
+            <label for="add-text" class="field-label">Add your own step</label>
+            <div class="row">
+              <input type="text" id="add-text" autocomplete="off" aria-describedby="add-error">
+              <button type="submit" class="btn">Add step</button>
+            </div>
+            <p class="error" id="add-error" hidden>Type the step first.</p>
+          </form>
+
+          <section class="remember" aria-labelledby="remember-h" id="remember">
+            <h3 id="remember-h">Things to remember</h3>
+            <p class="hint">Details from the prompt that are not steps on their own.</p>
+            <ul id="remember-list"></ul>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <section id="focus-view" class="focus-view" hidden aria-labelledby="focus-step-text">
+      <p class="focus-count" id="focus-count">Step 1 of 1</p>
+      <h1 class="focus-text" id="focus-step-text" tabindex="-1"></h1>
+      <p class="focus-meta" id="focus-meta"></p>
+
+      <div class="timer" id="timer">
+        <p class="clock" role="timer" aria-live="off" aria-describedby="timer-label" id="clock">00:00</p>
+        <p class="sr-only" id="timer-label">Time left on this step</p>
+        <div class="timer-bar" aria-hidden="true"><div class="timer-fill" id="timer-fill"></div></div>
+        <p class="timer-state" id="timer-state"><span class="state-icon" aria-hidden="true">&#9208;</span> <span id="timer-state-text">Ready when you are</span></p>
+      </div>
+
+      <div class="row focus-actions">
+        <button type="button" class="btn btn-primary btn-big" id="timer-toggle">Start timer</button>
+        <button type="button" class="btn" id="timer-plus">Add 5 minutes</button>
+        <button type="button" class="btn" id="timer-reset">Reset timer</button>
+        <button type="button" class="btn speak-only" id="focus-read">Read step aloud</button>
+      </div>
+      <div class="row focus-actions">
+        <button type="button" class="btn" id="focus-prev">Previous step</button>
+        <button type="button" class="btn btn-done" id="focus-done">Mark done and go to next</button>
+        <button type="button" class="btn" id="focus-next">Skip to next step</button>
+      </div>
+      <p class="hint focus-progress" id="focus-progress"></p>
+      <button type="button" class="btn btn-quiet" id="focus-exit">Exit focus mode <span class="hint">(Esc)</span></button>
+    </section>
+
+    <div class="status-bar">
+      <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <button type="button" class="btn btn-small" id="undo-btn" hidden>Undo delete</button>
+    </div>
+    <div class="sr-only" aria-live="polite" aria-atomic="true" id="timer-announce"></div>
+  </main>
+
+  <footer class="site-footer" id="site-footer">
+    <p>StepWise works offline and keeps your steps only in this browser (localStorage). No accounts, no tracking, no AI service.</p>
+    <p>Built with Claude Code (an AI coding agent), directed by Ferbin Richard. MIT licence.</p>
+  </footer>
+
+  <div class="ruler" id="ruler" aria-hidden="true" hidden>
+    <div class="ruler-shade ruler-top"></div>
+    <div class="ruler-band"></div>
+    <div class="ruler-shade ruler-bottom"></div>
+  </div>
+
+  <div class="print-sheet" id="print-sheet" aria-hidden="true"></div>
+</body>
+</html>

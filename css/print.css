@@ -1,0 +1,13 @@
+/* Print view: only the checklist sheet, black on white, large text. */
+@page { margin: 18mm; }
+body { background: #fff !important; color: #000 !important; font-size: 13pt; }
+body > *:not(.print-sheet) { display: none !important; }
+.print-sheet { display: block !important; }
+.print-sheet h1 { font-size: 20pt; margin: 0 0 4pt; }
+.print-sheet .meta { margin: 0 0 12pt; }
+.print-sheet ol { list-style: none; padding: 0; margin: 0; }
+.print-sheet li { display: flex; gap: 10pt; align-items: flex-start; padding: 7pt 0; border-bottom: 1px solid #999; break-inside: avoid; }
+.print-sheet .box { flex: none; width: 13pt; height: 13pt; border: 1.5pt solid #000; margin-top: 2pt; text-align: center; line-height: 12pt; font-weight: 700; }
+.print-sheet .mins { margin-left: auto; white-space: nowrap; }
+.print-sheet h2 { font-size: 14pt; margin: 16pt 0 4pt; }
+.print-sheet .foot { margin-top: 16pt; font-size: 10pt; }
